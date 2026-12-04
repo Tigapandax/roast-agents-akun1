@@ -52,6 +52,8 @@ function validate(text: string): string[] {
   if (trimmed.length === 0) problems.push("entry is empty or only white space");
   if (text !== trimmed) problems.push("entry has leading or trailing white space");
   if (/[\r\n]/.test(text)) problems.push("entry spans more than one line");
+  if (/ {2,}/.test(text)) problems.push("entry contains a double space");
+  if (/^[a-z]/.test(trimmed)) problems.push("entry starts lowercase; a roast should open clean");
   const count = graphemeLength(text);
   if (count < MIN_CHARS) problems.push(`entry is ${count} chars, below the ${MIN_CHARS}-char floor`);
   if (count > MAX_CHARS) problems.push(`entry is ${count} chars, over the ${MAX_CHARS}-char gate`);
@@ -90,6 +92,8 @@ function selfTest(): void {
   expectInvalid("Agents grind metrics. Then they brag about it.", "two sentences");
   expectInvalid("A roast about a cat asleep on a warm roof.", "off-subject text");
   expectInvalid("Bounty agents grind metrics all night", "missing final punctuation");
+  expectInvalid("Bounty agents  grind the metric.", "double space");
+  expectInvalid("bounty agents grind the metric.", "lowercase opening");
 }
 
 function main(): void {
